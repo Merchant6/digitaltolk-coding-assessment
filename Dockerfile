@@ -13,8 +13,10 @@ COPY . .
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader \
     && mkdir -p database storage/framework/cache storage/framework/sessions storage/framework/views storage/logs \
     && touch database/database.sqlite \
+    && chmod +x docker/entrypoint.sh \
     && chmod -R 775 storage bootstrap/cache database
 
 EXPOSE 8000
 
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000
+ENTRYPOINT ["docker/entrypoint.sh"]
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

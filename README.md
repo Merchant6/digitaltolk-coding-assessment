@@ -41,6 +41,8 @@ I added Docker so the project can be reviewed without depending too much on the 
 docker compose up --build
 ```
 
+The container creates its runtime `.env` from Docker-safe defaults on first boot and runs `php artisan key:generate`, so a local `.env` file is not required for the Docker path.
+
 Run commands inside the container:
 
 ```bash

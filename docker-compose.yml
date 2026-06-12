@@ -8,7 +8,7 @@ services:
       APP_NAME: "Translation Management Service"
       APP_ENV: local
       APP_DEBUG: "true"
-      APP_KEY: ${APP_KEY:-base64:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=}
+      APP_KEY: ${APP_KEY:-}
       APP_URL: http://localhost:8000
       ASSET_URL: ${ASSET_URL:-}
       DB_CONNECTION: sqlite
