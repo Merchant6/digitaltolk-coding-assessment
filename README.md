@@ -46,7 +46,7 @@ Run commands inside the container:
 ```bash
 docker compose exec app php artisan migrate:fresh --seed
 docker compose exec app php artisan translations:seed 100000
-docker compose exec app php artisan test --coverage
+docker compose exec app php artisan test
 ```
 
 For a real deployment, provide a proper `APP_KEY` through the environment.
