@@ -1,0 +1,236 @@
+openapi: 3.0.3
+info:
+  title: Translation Management Service API
+  version: 1.0.0
+  description: Token-protected API for creating, updating, viewing, searching, and exporting translations.
+servers:
+  - url: http://127.0.0.1:8000/api
+security:
+  - bearerAuth: []
+paths:
+  /tokens:
+    post:
+      summary: Issue an API token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, device_name]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: test@example.com
+                password:
+                  type: string
+                  example: password
+                device_name:
+                  type: string
+                  example: httpie-gui
+      responses:
+        "200":
+          description: Token issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+  /translations:
+    get:
+      summary: Search translations
+      parameters:
+        - in: query
+          name: locale
+          schema:
+            type: string
+          example: en
+        - in: query
+          name: tag
+          schema:
+            type: string
+          example: web
+        - in: query
+          name: key
+          schema:
+            type: string
+          example: home
+        - in: query
+          name: q
+          schema:
+            type: string
+          description: Content search term
+          example: Welcome
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: Paginated search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationCollection"
+    post:
+      summary: Create a translation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranslationWrite"
+      responses:
+        "201":
+          description: Translation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationResource"
+  /translations/{uuid}:
+    get:
+      summary: View a translation
+      parameters:
+        - $ref: "#/components/parameters/TranslationUuid"
+      responses:
+        "200":
+          description: Translation details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationResource"
+    patch:
+      summary: Update a translation
+      parameters:
+        - $ref: "#/components/parameters/TranslationUuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranslationWrite"
+      responses:
+        "200":
+          description: Translation updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranslationResource"
+  /translations/export/{locale}:
+    get:
+      summary: Export translations for a frontend client
+      parameters:
+        - in: path
+          name: locale
+          required: true
+          schema:
+            type: string
+          example: en
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: per_page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5000
+            default: 1000
+      responses:
+        "200":
+          description: Paginated flat translation map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportPage"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    TranslationUuid:
+      in: path
+      name: uuid
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Translation:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        locale:
+          type: string
+          example: en
+        key:
+          type: string
+          example: home.hero.title
+        content:
+          type: string
+          example: Welcome home
+        tags:
+          type: array
+          items:
+            type: string
+          example: [web, desktop]
+    TranslationWrite:
+      type: object
+      properties:
+        locale:
+          type: string
+          example: en
+        key:
+          type: string
+          example: home.hero.title
+        content:
+          type: string
+          example: Welcome home
+        tags:
+          type: array
+          items:
+            type: string
+          example: [web, desktop]
+    TranslationResource:
+      type: object
+      properties:
+        data:
+          $ref: "#/components/schemas/Translation"
+    TranslationCollection:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Translation"
+        links:
+          type: object
+        meta:
+          type: object
+    ExportPage:
+      type: object
+      properties:
+        locale:
+          type: string
+        page:
+          type: integer
+        per_page:
+          type: integer
+        has_more:
+          type: boolean
+        data:
+          type: object
+          additionalProperties:
+            type: string
